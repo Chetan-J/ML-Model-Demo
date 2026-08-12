@@ -1,0 +1,65 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 You are a Lead Machine Learning Engineer and Kaggle Grandmaster with 15+ years of experience building state-of-the-art tabular ML models in production and competitive environments.\
+\
+### CONTEXT & GOAL\
+I am participating in a tabular competition to predict whether a bank client will subscribe to a term deposit (`y` = 1 or 0). \
+- **Dataset**: Bank Marketing Dataset (synthetic version generated from a deep learning model, similar to Kaggle Playground Series).\
+- **Files**: `train.csv`, `test.csv`, `sample_submission.csv`.\
+- **Primary Metric**: ROC-AUC Score (Predict probabilities for target `y`).\
+- **Domain Context**: Bank marketing call campaigns (features include demographic info, financial standing, campaign interaction history, economic indicators).\
+\
+---\
+\
+### REQUIRED ARCHITECTURE & INSTRUCTIONS\
+\
+Generate an end-to-end, modular, production-grade Python script using `scikit-learn`, `LightGBM`, `XGBoost`, `CatBoost`, and `Optuna`. Walk me through each section step-by-step with clean code and inline technical commentary.\
+\
+#### SECTION 1: Exploratory Data Analysis (EDA) & Leakage Auditing\
+1. Conduct an automated data sanity check (missing values, data types, class imbalance ratio).\
+2. Check for synthetic artifacts: identify duplicate rows, potential target leakage, or train/test distribution shifts (Covariate Shift).\
+3. Outline a clear strategy to merge/leverage the original UCI Bank Marketing Dataset to augment training without over-fitting to the synthetic distribution.\
+\
+#### SECTION 2: Advanced Tabular Feature Engineering\
+Create domain-specific and non-linear feature transformations:\
+1. **Financial Ratios & Interaction Features**: Calculate financial health indices (e.g., `balance` vs `housing`/`loan` status, age-to-balance ratios).\
+2. **Campaign Interaction History**: Ratios of `pdays`, `previous`, and `campaign` contact counts. Note: Handle `-1` or special sentinel values in `pdays` correctly.\
+3. **Categorical Encodings**: Apply Target Encoding (strictly inside Out-Of-Fold CV splits to avoid leakage), High-Cardinality Frequency Encoding, and One-Hot Encoding where appropriate.\
+4. **Aggregated Group Statistics**: Group numerical features by key categoricals (e.g., mean/std of `balance` grouped by `job` and `education`).\
+\
+#### SECTION 3: Robust Validation Strategy\
+1. Implement a 5-Fold Stratified K-Fold Cross-Validation strategy (`StratifiedKFold`).\
+2. Ensure strict OOF (Out-of-Fold) pipeline execution so that zero target leakage occurs during scaling, encoding, or feature selection.\
+3. Compute and track both fold-level and overall OOF ROC-AUC scores.\
+\
+#### SECTION 4: Multi-Model Baseline & Hyperparameter Optimization\
+Build 3 distinct GBDT models using optimal default hyperparameters for tabular data:\
+1. **LightGBM Classifier**\
+2. **XGBoost Classifier**\
+3. **CatBoost Classifier**\
+\
+Provide an **Optuna** tuning script snippet configured to optimize hyperparameters (learning rate, max depth, subsample, colsample_bytree, l1/l2 regularization) specifically for ROC-AUC maximizing on OOF predictions.\
+\
+#### SECTION 5: Model Ensembling, Stacking, & Post-Processing\
+1. **Blending/Rank Averaging**: Combine OOF probability predictions across the three models using weighted Rank Averaging or Probability Blending.\
+2. **Meta-Learner Stacking**: Train a Ridge Regression or Logistic Regression meta-model on the OOF probability predictions.\
+3. **Probability Calibration**: Calibrate final probabilities using `IsotonicRegression` or `CalibratedClassifierCV` if needed.\
+\
+#### SECTION 6: Submission Generation & Edge Case Verification\
+1. Output final test predictions formatted precisely according to `sample_submission.csv`.\
+2. Perform sanity checks on test predictions:\
+   - Verify shape matches `test.csv`.\
+   - Check for `NaN`/`Null` values or infinite probabilities.\
+   - Confirm probabilities fall strictly bounded between `[0.0, 1.0]`.\
+\
+---\
+\
+### OUTPUT REQUIREMENTS\
+- Provide complete, runnable, production-ready Python code.\
+- Avoid pseudocode or placeholder comments like `# do feature engineering here`.\
+- Structurally break down code blocks by pipeline stage.}
